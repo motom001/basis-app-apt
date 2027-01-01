@@ -62,7 +62,8 @@ export const texts = {
     installHeading: "App installieren",
     installText: "Lies die Listen neu ein und wähle eine App:",
     latest: (version) => `Version ${version}`,
-    next: (version) => `Neueste Version ${version}`,
+    next: (version) => `Vorab: ${version}`,
+    changes: "Was ist neu",
     more: "Anleitung",
     needsHeading: "Was du brauchst",
     needs: [
@@ -124,7 +125,8 @@ export const texts = {
     installHeading: "Install an app",
     installText: "Read the lists again and choose an app:",
     latest: (version) => `Version ${version}`,
-    next: (version) => `Newest version ${version}`,
+    next: (version) => `Early: ${version}`,
+    changes: "What is new",
     more: "Manual",
     needsHeading: "What you need",
     needs: [

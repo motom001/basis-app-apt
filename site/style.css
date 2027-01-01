@@ -577,7 +577,8 @@ html {
 }
 
 .app > .code,
-.app > p {
+.app > p,
+.app__versions {
   grid-column: 1 / -1;
 }
 
@@ -585,10 +586,25 @@ html {
   color: var(--ba-muted);
 }
 
-.ba-site .app__version {
-  color: var(--ba-good);
+.app__versions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app__version {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
   font-size: 0.875rem;
-  font-weight: 600;
+}
+
+.app__version time {
+  color: var(--ba-muted);
+}
+
+.app__version:first-child strong {
+  color: var(--ba-good);
 }
 
 /* What else there is */

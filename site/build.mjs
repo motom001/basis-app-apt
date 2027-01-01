@@ -32,18 +32,31 @@ const code = (t, ...lines) =>
 const step = (number, heading) =>
   `<h2 class="ba-site-h2 step"><span class="step__number">${number}</span>${escape(heading)}</h2>`;
 
-function card(app, t, root, stamps) {
+/** One version of an app: its date and the way to what is new in it. */
+function state(text, { version, published, changes }, lang, t) {
+  const day = new Date(published);
+  const date = day.toLocaleDateString(lang === "de" ? "de-DE" : "en-GB", {
+    dateStyle: "long",
+    timeZone: "Europe/Berlin",
+  });
+  return `<p class="app__version"><strong>${escape(text(version))}</strong> <time datetime="${day.toISOString()}">${escape(date)}</time> <a href="${escape(changes)}">${escape(t.changes)}<span class="unseen">: ${escape(version)}</span></a></p>`;
+}
+
+function card(app, lang, t, root, stamps) {
   const [name] = app.packages;
   const { latest, next } = app.versions;
-  const version = latest[name] ? t.latest(latest[name]) : t.next(next[name]);
+  const shown = [
+    latest[name] && state(t.latest, latest[name], lang, t),
+    next[name].version !== latest[name]?.version && state(t.next, next[name], lang, t),
+  ].filter(Boolean);
   const image = stamps[logo(app)];
   return `<li class="app">
   ${image ? `<img src="${root}${image}" alt="" width="64" height="64">` : ""}
   <div class="app__words">
     <h3 class="ba-site-h3">${escape(app.name)}</h3>
     <p>${escape(app.what)}</p>
-    <p class="app__version">${escape(version)}</p>
   </div>
+  <div class="app__versions">${shown.join("")}</div>
   ${code(t, `sudo apt install ${name}`)}
   <p><a href="${escape(app.manual)}">${escape(t.more)}<span class="unseen">: ${escape(app.name)}</span></a></p>
 </li>`;
@@ -140,7 +153,7 @@ export function page(lang, { address, apps, fingerprint, stamps }) {
   <p>${escape(t.installText)}</p>
   ${code(t, "sudo apt update")}
   <ul class="apps">
-  ${own.map((app) => card(app, t, root, stamps)).join("\n")}
+  ${own.map((app) => card(app, lang, t, root, stamps)).join("\n")}
   </ul>
 </div></section>
 
