@@ -173,6 +173,13 @@ export function page(lang, { address, apps, fingerprint, stamps }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(t.title)}</title>
 <meta name="description" content="${escape(t.description)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${escape(t.title)}">
+<meta property="og:description" content="${escape(t.description)}">
+<meta property="og:image" content="https://basis-app.de/social/basis-app-apt-${lang}.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${SITE}${lang === "de" ? "" : "en/"}">
 <link rel="alternate" hreflang="de" href="${SITE}">
 <link rel="alternate" hreflang="en" href="${SITE}en/">
