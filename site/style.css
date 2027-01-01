@@ -388,6 +388,7 @@ html {
 
 .stations span {
   max-width: 30ch;
+  text-wrap: balance;
   color: #e3ecf4;
   font-size: 0.9375rem;
 }
