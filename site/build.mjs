@@ -1,10 +1,11 @@
-/** Writes the page for people beside the lists: German at /, English at /en/. Static HTML, a script only for buttons. */
+/** Writes the page for people beside the lists: German at /, English at /en/. Static HTML, a script only for choosing and copying. */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fingerprintOf } from "../lib/lists.mjs";
 import { links, repository, texts } from "./content.mjs";
+import { family, houses } from "./houses.mjs";
 import { scene, seal } from "./picture.mjs";
 
 const SITE = "https://apt.basis-app.de/";
@@ -19,7 +20,6 @@ const escape = (text) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-const logo = (app) => `${app.packages[0]}.svg`;
 const file = "/etc/apt/sources.list.d/basis-app.sources";
 
 /** Takes the key out of the file people added. */
@@ -29,37 +29,114 @@ export const showKey = (path = file) =>
 const code = (t, ...lines) =>
   `<div class="code"><pre tabindex="0"><code>${lines.map(escape).join("\n")}</code></pre><button type="button" data-copy="${escape(t.copied)}" hidden>${escape(t.copy)}</button></div>`;
 
-const step = (number, heading) =>
-  `<h2 class="ba-site-h2 step"><span class="step__number">${number}</span>${escape(heading)}</h2>`;
-
 /** One version of an app: its date and the way to what is new in it. */
-function state(text, { version, published, changes }, lang, t) {
+function state(label, { version, published, changes }, lang, t) {
   const day = new Date(published);
   const date = day.toLocaleDateString(lang === "de" ? "de-DE" : "en-GB", {
     dateStyle: "long",
     timeZone: "Europe/Berlin",
   });
-  return `<p class="app__version"><strong>${escape(text(version))}</strong> <time datetime="${day.toISOString()}">${escape(date)}</time> <a href="${escape(changes)}">${escape(t.changes)}<span class="unseen">: ${escape(version)}</span></a></p>`;
+  return `<p class="version"><span>${escape(label)}</span> <strong>${escape(version)}</strong> <time datetime="${day.toISOString()}">${escape(date)}</time> <a href="${escape(changes)}">${escape(t.changes)}<span class="unseen">: ${escape(version)}</span></a></p>`;
 }
 
-function card(app, lang, t, root, stamps) {
+const house = (id) =>
+  `<svg class="house" viewBox="0 0 120 150" aria-hidden="true" focusable="false">${houses[id] ?? houses.other}</svg>`;
+
+/** The houses: every app with a package, and those of the family that have none yet. */
+function street(apps) {
+  const known = new Set(family.map((one) => one.repository));
+  const all = [
+    ...family.map((one) => ({
+      ...one,
+      app: apps.find((app) => app.repository === one.repository),
+    })),
+    ...apps
+      .filter((app) => !known.has(app.repository))
+      .map((app) => ({ id: app.packages[0], name: app.name, app })),
+  ];
+  // The first app with a package is open at the start, even when page.js does not arrive.
+  const first = all.find((one) => one.app);
+  return all.map((one) => ({ ...one, chosen: one === first }));
+}
+
+/** What people can do with an app: id, heading, steps and a last line. */
+function tasksOf(app, { t, get, print }, chosen) {
+  const [name] = app.packages;
+  const { latest, next, older } = app.versions;
+  const update = code(t, "sudo apt update && sudo apt upgrade");
+  const source = latest[name] ? "basis-app.sources" : "basis-app-next.sources";
+  const step = (heading, ...body) =>
+    `<li><h4>${escape(heading)}</h4>${body.filter(Boolean).join("\n")}</li>`;
+  const early = latest[name] && next[name].version !== latest[name].version;
+  return [
+    [
+      "install",
+      [
+        step(t.steps.add, code(t, "sudo apt install -y curl gpg", get(source))),
+        step(t.steps.check, code(t, showKey()), print(chosen && "key")),
+        step(t.steps.install, code(t, `sudo apt update && sudo apt install ${name}`)),
+      ],
+    ],
+    ["update", [step(t.steps.update, update)]],
+    early && [
+      "early",
+      [
+        step(t.steps.exchange, code(t, get("basis-app-next.sources"))),
+        step(t.steps.update, update),
+      ],
+      t.notes.early,
+    ],
+    older[name] && [
+      "older",
+      [
+        step(t.steps.older, code(t, `sudo apt install ${name}=${older[name].version}`)),
+        step(t.steps.hold, code(t, `sudo apt-mark hold ${name}`)),
+      ],
+      t.notes.older(name),
+    ],
+    [
+      "remove",
+      [
+        step(t.steps.remove, code(t, `sudo apt remove ${name}`)),
+        step(t.steps.forget, code(t, `sudo rm ${file}`, "sudo apt update")),
+      ],
+      t.notes.remove,
+    ],
+  ].filter(Boolean);
+}
+
+/** An app with its versions, tasks and commands. */
+function counter({ id, app, chosen }, lang, helpers) {
+  const { t } = helpers;
   const [name] = app.packages;
   const { latest, next } = app.versions;
+  const tasks = tasksOf(app, helpers, chosen);
   const shown = [
     latest[name] && state(t.latest, latest[name], lang, t),
     next[name].version !== latest[name]?.version && state(t.next, next[name], lang, t),
   ].filter(Boolean);
-  const image = stamps[logo(app)];
-  return `<li class="app">
-  ${image ? `<img src="${root}${image}" alt="" width="64" height="64">` : ""}
-  <div class="app__words">
-    <h3 class="ba-site-h3">${escape(app.name)}</h3>
-    <p>${escape(app.what)}</p>
+  return `<section class="counter${chosen ? " is-chosen" : ""}" id="${id}" data-app-panel>
+  <div class="counter__app">
+    <h2 class="ba-site-h2">${escape(app.name)}</h2>
+    <p class="counter__what">${escape(app.what[lang])}. <a href="${escape(app.manual[lang])}">${escape(t.more)}<span class="unseen">: ${escape(app.name)}</span></a></p>
+    ${shown.join("\n")}
+    <nav class="tasks" aria-label="${escape(`${t.tasksLabel}: ${app.name}`)}">${tasks
+      .map(([task]) => `<a href="#${id}-${task}" data-task>${escape(t.tasks[task])}</a>`)
+      .join("")}</nav>
   </div>
-  <div class="app__versions">${shown.join("")}</div>
-  ${code(t, `sudo apt install ${name}`)}
-  <p><a href="${escape(app.manual)}">${escape(t.more)}<span class="unseen">: ${escape(app.name)}</span></a></p>
-</li>`;
+  <div class="counter__do">${tasks
+    .map(
+      (
+        [task, steps, note],
+        at,
+      ) => `<section class="task${at ? "" : " is-chosen"}" id="${id}-${task}" data-task-panel>
+    <h3 class="ba-site-h3">${escape(t.headings[task](app.name))}</h3>
+    ${note ? `<p class="task__note">${escape(note)}</p>` : ""}
+    <ol>${steps.join("\n")}</ol>
+  </section>`,
+    )
+    .join("\n")}</div>
+</section>`;
 }
 
 /** DE | EN, the switch of the family. */
@@ -71,10 +148,14 @@ function language(lang, t) {
   return `<div class="ba-site-language" role="group" aria-label="${escape(t.language)}">${Object.keys(NAMES).map(one).join("")}</div>`;
 }
 
-/** The ten groups of a fingerprint in two rows, as gpg shows them. */
-function digits(fingerprint) {
+/** The fingerprint to compare with: ten groups in two rows, as gpg shows them, beside its seal. */
+function print(fingerprint, lang, t, id) {
   const groups = fingerprint.split(" ").map((group) => `<span>${group}</span>`);
-  return `<code class="digits">${groups.slice(0, 5).join(" ")} ${groups.slice(5).join(" ")}</code>`;
+  return `<div class="print"${id ? ` id="${id}"` : ""}>${seal(fingerprint)}<div>
+    <p>${escape(t.print)}</p>
+    <code class="digits">${groups.slice(0, 5).join(" ")} ${groups.slice(5).join(" ")}</code>
+    <p class="print__more"><a href="${links.compare[lang]}">${escape(t.compare)}</a> <a href="${links.report}">${escape(t.report)}</a></p>
+  </div></div>`;
 }
 
 export function page(lang, { address, apps, fingerprint, stamps }) {
@@ -83,7 +164,8 @@ export function page(lang, { address, apps, fingerprint, stamps }) {
   const get = (name) => `sudo curl -fsSLo ${file} ${address}/${name}`;
   const link = (href, text) => `<a href="${href}">${escape(text)}</a>`;
   const list = (...items) => `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
-  const own = apps.map((app) => ({ ...app, what: app.what[lang], manual: app.manual[lang] }));
+  const row = street(apps);
+  const helpers = { t, get, print: (id) => print(fingerprint, lang, t, id) };
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -99,6 +181,7 @@ export function page(lang, { address, apps, fingerprint, stamps }) {
 <link rel="stylesheet" href="${root}${stamps["tokens.css"]}">
 <link rel="stylesheet" href="${root}${stamps["web.css"]}">
 <link rel="stylesheet" href="${root}${stamps["style.css"]}">
+<script>document.documentElement.classList.add("has-script");</script>
 <script type="module" src="${root}${stamps["page.js"]}"></script>
 </head>
 <body class="ba-site">
@@ -113,66 +196,36 @@ export function page(lang, { address, apps, fingerprint, stamps }) {
   <div class="ba-site-header__end">${language(lang, t)}</div>
 </div></header>
 <main id="content">
-<section class="hero">
-  <div class="ba-site-wrap hero__words">
+<section id="apps">
+  <div class="hero"><div class="ba-site-wrap">
     <h1 class="ba-site-title">${escape(t.heading)}</h1>
     <p class="ba-site-lead">${escape(t.lead)}</p>
-  </div>
-  <div class="ba-site-wrap">${scene(fingerprint, t.picture)}</div>
-  <div class="ground"><ol class="ba-site-wrap stations">
-    ${t.stations.map(([name, text]) => `<li><strong>${escape(name)}</strong><span>${escape(text)}</span></li>`).join("\n    ")}
-  </ol>
-  <p class="ba-site-wrap ground__note">${escape(t.both)}</p></div>
-  <div class="ground ground--key"><div class="ba-site-wrap strip">
-    <a href="#key">${seal(fingerprint)}<span>${escape(t.strip)}</span><code>${fingerprint}</code></a>
-    <button type="button" data-pause="${escape(t.pause)}" data-play="${escape(t.play)}" hidden>${escape(t.pause)}</button>
+    <ul class="street">${row
+      .map(
+        ({ id, name, app }) =>
+          `<li data-app="${id}"${app ? "" : ' class="is-dark"'}><a href="#${id}" data-app-link><span class="street__name">${escape(name)}</span><span class="street__state">${escape(app ? (app.versions.latest[app.packages[0]] ?? app.versions.next[app.packages[0]]).version : t.none)}</span>${house(id)}</a></li>`,
+      )
+      .join("")}</ul>
+  </div></div>
+  <div class="ground"><div class="ba-site-wrap">
+    ${row
+      .map((one) =>
+        one.app
+          ? counter(one, lang, helpers)
+          : `<section class="counter counter--empty" id="${one.id}" data-app-panel><h2 class="ba-site-h2">${escape(one.name)}</h2><p>${escape(t.soon)} <a href="${links.family[lang]}#${one.id}">${escape(t.about)}<span class="unseen">: ${escape(one.name)}</span></a></p></section>`,
+      )
+      .join("\n")}
   </div></div>
 </section>
 
-<section class="ba-site-band ba-site-band--surface" id="add"><div class="ba-site-wrap ba-site-stack">
-  ${step(1, t.addHeading)}
-  <p>${escape(t.addText)}</p>
-  ${code(t, "sudo apt install -y curl gpg", get("basis-app.sources"))}
-</div></section>
-
-<section class="ba-site-band ba-site-band--deep" id="key"><div class="ba-site-wrap key">
-  ${seal(fingerprint, "seal--large")}
-  <div class="ba-site-stack">
-    ${step(2, t.keyHeading)}
-    <p class="key__text">${escape(t.keyText)}</p>
-    ${digits(fingerprint)}
-    <p>${escape(t.keyCommand)}</p>
-    ${code(t, showKey())}
-    <p class="key__text">${escape(t.keyCompare)} ${link(links.compare[lang], t.keyElsewhere)}.</p>
-    <p class="key__text">${escape(t.keyWrong)} ${link(links.report, t.keyReport)}.</p>
-  </div>
-</div></section>
-
-<section class="ba-site-band" id="apps"><div class="ba-site-wrap ba-site-stack">
-  ${step(3, t.installHeading)}
-  <p>${escape(t.installText)}</p>
-  ${code(t, "sudo apt update")}
-  <ul class="apps">
-  ${own.map((app) => card(app, lang, t, root, stamps)).join("\n")}
-  </ul>
-</div></section>
-
-<section class="ba-site-band ba-site-band--surface"><div class="ba-site-wrap further">
-  <div class="ba-site-stack">
-    <h2 class="ba-site-h3">${escape(t.needsHeading)}</h2>
-    <ul class="ba-site-checks">${t.needs.map((line) => `<li>${escape(line)}</li>`).join("\n")}</ul>
-  </div>
-  <div class="ba-site-stack">
-    <h2 class="ba-site-h3">${escape(t.nextHeading)}</h2>
-    <p>${escape(t.nextText)}</p>
-    ${code(t, get("basis-app-next.sources"), "sudo apt update")}
-  </div>
-  <div class="ba-site-stack">
-    <h2 class="ba-site-h3">${escape(t.removeHeading)}</h2>
-    <p>${escape(t.removeText)}</p>
-    ${code(t, `sudo rm ${file}`, "sudo apt update")}
-  </div>
-</div></section>
+<section class="how" id="how">
+  <div class="ba-site-wrap how__head"><h2 class="ba-site-h2">${escape(t.howHeading)}</h2>
+    <button type="button" data-pause="${escape(t.pause)}" data-play="${escape(t.play)}" hidden>${escape(t.pause)}</button></div>
+  <div class="ba-site-wrap">${scene(fingerprint, t.picture)}</div>
+  <div class="ground ground--top"><ol class="ba-site-wrap stations">
+    ${t.stations.map(([name, text]) => `<li><strong>${escape(name)}</strong><span>${escape(text)}</span></li>`).join("\n    ")}
+  </ol></div>
+</section>
 </main>
 <footer class="ba-site-footer"><div class="ba-site-wrap">
   <div><p class="footer__family">${escape(t.belongs[0])} ${link(links.family[lang], t.belongs[1])}.</p><p class="footer__note">${escape(t.footNote)}</p></div>
@@ -198,7 +251,6 @@ export function writeSite(folder, { address, key, apps }) {
     "page.js": at("page.js"),
     "logo.svg": at("logo.svg"),
   };
-  for (const app of apps) if (existsSync(at(logo(app)))) files[logo(app)] = at(logo(app));
   mkdirSync(join(folder, "en"), { recursive: true });
   // Browsers keep files for a while: a stamp of the content gives a changed one a new address.
   const stamps = {};

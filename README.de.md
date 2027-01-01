@@ -18,7 +18,7 @@ sudo apt install ablago
 
 Was es gibt, wie du neue Versionen früher bekommst und wie du die Adresse wieder entfernst: [apt.basis-app.de](https://apt.basis-app.de/).
 
-![Die Seite: Liste, Paket und Prüfung als Bild, darunter der Fingerabdruck des Schlüssels](docs/screenshots/page-de.png)
+![Die Seite: die Häuser der Apps, darunter was man mit der gewählten App tun kann, und die Befehle](docs/screenshots/page-de.png)
 
 ## Der Fingerabdruck
 
