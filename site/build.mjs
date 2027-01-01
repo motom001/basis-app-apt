@@ -175,15 +175,13 @@ export function page(lang, { address, apps, fingerprint, stamps }) {
 </div></section>
 </main>
 <footer class="ba-site-footer"><div class="ba-site-wrap">
-  <div><p class="ba-site-brand">basis-app</p><p class="footer__note">${escape(t.footNote)}</p></div>
-  <div><h2>${escape(t.footFamily)}</h2>${list(link(links.family[lang], "basis-app.de"), link(links.licences, t.licences), ...own.map((app) => link(`https://github.com/${app.repository}`, app.name)))}</div>
-  <div><h2>${escape(t.footMore)}</h2>${list(
+  <div><p class="footer__family">${escape(t.belongs[0])} ${link(links.family[lang], t.belongs[1])}.</p><p class="footer__note">${escape(t.footNote)}</p></div>
+  <div><h2>${escape(t.footProject)}</h2>${list(
     link(repository, t.source),
     link(links.licence, t.licence),
     link(links.support, t.support),
-    link(links.notice[lang], t.notice),
-    link(links.privacy[lang], t.privacy),
   )}</div>
+  <div><h2>${escape(t.footLegal)}</h2>${list(link(links.notice[lang], t.notice), link(links.privacy[lang], t.privacy))}</div>
 </div></footer>
 </body>
 </html>
