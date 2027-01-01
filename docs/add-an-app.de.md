@@ -27,6 +27,6 @@ Ein Eintrag in `apps.json`:
 }
 ```
 
-`packages` sind alle Paketnamen, die die App bringen darf, zuerst der, den man installiert. Das Logo ist `site/<Paket>.svg`.
+`packages` sind alle Paketnamen, die die App bringen darf, zuerst der, den man installiert. Das Haus der App findet die Seite über `repository` in `site/houses.mjs`; eine App, die dort keines hat, bekommt ein schlichtes.
 
 `npm run try` zeigt dann, ob `apt` das neue Paket annimmt. Nach dem Merge ist es in wenigen Minuten im Archiv, spätere Versionen innerhalb einer Stunde.

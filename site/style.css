@@ -74,18 +74,384 @@ html {
   border-inline-start: 1px solid var(--ba-line-strong);
 }
 
-/* Hero: the picture stands on the ground. */
+/* The street: every app has its house. Those without a package are dimmed. */
+/* The colour of each app, after its own logo. */
+[data-app="ablago"] {
+  --wall: #1f4e79;
+  --shade: #163a5b;
+}
+[data-app="domuspagina"] {
+  --wall: #7a4a1f;
+  --shade: #5a3514;
+}
+[data-app="domusarca"] {
+  --wall: #0f5e5c;
+  --shade: #0a4443;
+}
+[data-app="domusvigil"] {
+  --wall: #8a2252;
+  --shade: #5f1638;
+}
+[data-app="custoshome"] {
+  --wall: #3c6c94;
+  --shade: #2a5072;
+}
+[data-app="domusvox"] {
+  --wall: #3b35a8;
+  --shade: #1e1b4b;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-app="ablago"] {
+    --wall: #2f6596;
+    --shade: #1f4668;
+  }
+  [data-app="domuspagina"] {
+    --wall: #8a5a2e;
+    --shade: #5f3c1c;
+  }
+  [data-app="domusarca"] {
+    --wall: #1d7572;
+    --shade: #0f4f4d;
+  }
+  [data-app="domusvigil"] {
+    --wall: #a33a6b;
+    --shade: #6f2147;
+  }
+  [data-app="custoshome"] {
+    --wall: #45769f;
+    --shade: #2c5273;
+  }
+  [data-app="domusvox"] {
+    --wall: #524bc4;
+    --shade: #332e85;
+  }
+}
+
 .hero {
-  overflow-x: clip;
+  overflow: hidden;
+  padding-block-start: clamp(36px, 5vw, 60px);
   background: var(--sky);
 }
 
-.hero__words {
-  padding-block: clamp(40px, 7vw, 76px) 28px;
+.hero .ba-site-lead {
+  max-width: none;
+  margin-top: 14px;
 }
 
-.hero__words .ba-site-lead {
-  margin-top: 18px;
+.street {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ba-site .street a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  color: var(--ba-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.street__name {
+  font-weight: 700;
+}
+
+.street__state {
+  margin-block-end: 14px;
+  color: var(--ba-good);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-dark .street__state {
+  color: var(--ba-muted);
+  font-weight: 400;
+}
+
+.house {
+  display: block;
+  width: min(84%, 132px);
+  height: auto;
+  margin-block-start: auto;
+  transform: translateY(14px);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+}
+
+.street a:is(:hover, :focus-visible, [aria-current]) .house {
+  transform: none;
+}
+
+.street a:hover .street__name {
+  text-decoration: underline;
+}
+
+.is-dark a:not([aria-current]) .house {
+  opacity: 0.42;
+}
+
+/* The chosen one stands on a golden step. */
+.street a::after {
+  content: "";
+  width: 100%;
+  height: 8px;
+  background: transparent;
+}
+
+.street a[aria-current]::after {
+  background: var(--gold);
+}
+
+.h-wall {
+  fill: var(--wall);
+}
+.h-shade {
+  fill: var(--shade);
+}
+.h-paper {
+  fill: var(--paper);
+}
+.h-gold {
+  fill: var(--gold);
+}
+.h-window {
+  fill: var(--window);
+}
+.h-dark {
+  fill: var(--night);
+}
+
+.h-line,
+.h-line-dark,
+.h-line-wall {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.h-line-dark {
+  stroke: var(--night);
+  stroke-width: 2.5;
+}
+
+.h-line-wall {
+  stroke: var(--wall);
+  stroke-width: 4;
+}
+
+.h-shield {
+  stroke: var(--shade);
+  stroke-width: 3;
+}
+
+/* The ground below the houses: the chosen app, what one can do with it, and the commands. */
+.ground {
+  position: relative;
+  color: #ffffff;
+  background: var(--layer-2);
+}
+
+.ground--top {
+  background: var(--layer-1);
+}
+
+.counter {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+  gap: 32px clamp(32px, 5vw, 72px);
+  align-items: start;
+  padding-block: 40px 56px;
+}
+
+.counter--empty {
+  display: block;
+  min-height: 180px;
+}
+
+.has-script :is([data-app-panel], [data-task-panel]):not(.is-chosen) {
+  display: none;
+}
+
+.ba-site .counter a:not(.task a, .tasks a) {
+  color: #ffffff;
+}
+
+.ba-site .counter__what {
+  margin-block: 6px 18px;
+  color: #dbe6f0;
+}
+
+.version {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  padding-block: 4px;
+  font-size: 0.9375rem;
+}
+
+.version > span:first-child {
+  min-width: 56px;
+  color: #cfdce8;
+}
+
+.version time {
+  color: #cfdce8;
+}
+
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block-start: 22px;
+}
+
+.ba-site .tasks a {
+  padding: 12px 18px;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--layer-1);
+  border-radius: 9px;
+}
+
+.ba-site .tasks a:hover {
+  text-decoration: underline;
+}
+
+.ba-site .tasks a[aria-current] {
+  color: #17202b;
+  background: var(--gold);
+}
+
+.task {
+  padding: clamp(20px, 3vw, 34px);
+  color: var(--ba-ink);
+  background: var(--ba-surface);
+  border-radius: 16px;
+}
+
+.task + .task {
+  margin-block-start: 20px;
+}
+
+.has-script .task {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-script .task.is-chosen {
+    animation: arrive 0.25s ease-out;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.task ol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.task li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  counter-increment: step;
+}
+
+.task h4 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.task li:not(:only-child) h4::before {
+  content: counter(step);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #17202b;
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+.ba-site .task__note {
+  margin-block-start: 8px;
+  color: var(--ba-muted);
+}
+
+.print {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-block-start: 6px;
+}
+
+.print .seal {
+  width: clamp(72px, 11vw, 124px);
+}
+
+.print > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.print__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  font-size: 0.9375rem;
+}
+
+/* How it works: the picture stands on the ground. */
+.how {
+  overflow-x: clip;
+  padding-block-start: clamp(44px, 6vw, 72px);
+  background: var(--sky);
+}
+
+.how__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 28px;
+}
+
+.how__head button {
+  padding: 8px 0;
+  color: var(--ba-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 .scene {
@@ -261,14 +627,14 @@ html {
     animation-play-state: paused;
   }
 
-  .seal--large .seal__ridges path {
+  .print .seal__ridges path {
     animation: settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(var(--ring) * 60ms);
   }
 
   /* Where the browser can, the seal turns into place as it comes into view. */
   @supports (animation-timeline: view()) {
-    .seal--large .seal__ridges path {
+    .print .seal__ridges path {
       animation-duration: auto;
       animation-delay: 0s;
       animation-timing-function: linear;
@@ -355,25 +721,6 @@ html {
   }
 }
 
-/* The ground: what the picture shows in words, and below it the key everything rests on. */
-.ground {
-  color: #ffffff;
-  background: var(--layer-1);
-}
-
-.ba-site .ground__note {
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-block-end: 16px;
-  color: #cfdce8;
-  font-size: 0.875rem;
-  text-align: center;
-}
-
-.ground--key {
-  background: var(--layer-2);
-}
-
 .stations {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -400,75 +747,6 @@ html {
   text-wrap: balance;
   color: #e3ecf4;
   font-size: 0.9375rem;
-}
-
-.strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  align-items: center;
-  justify-content: space-between;
-  padding-block: 12px;
-}
-
-.ba-site .strip a {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  align-items: center;
-  color: #ffffff;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.strip a:hover code {
-  text-decoration: underline;
-}
-
-.strip .seal {
-  width: 36px;
-}
-
-.strip code {
-  color: var(--gold);
-  font-size: 1rem;
-}
-
-.strip button {
-  padding: 6px 0;
-  color: #cfdce8;
-  font: inherit;
-  font-size: 0.875rem;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
-.strip button:hover {
-  color: #ffffff;
-  text-decoration: underline;
-}
-
-/* The steps */
-.step {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-
-.step__number {
-  display: grid;
-  flex: none;
-  place-items: center;
-  box-sizing: border-box;
-  width: 46px;
-  height: 46px;
-  color: #17202b;
-  font-size: 1.25rem;
-  letter-spacing: 0;
-  background: var(--gold);
-  border: 4px solid var(--pile);
-  border-radius: 50%;
 }
 
 .code {
@@ -513,109 +791,16 @@ html {
   border-color: currentcolor;
 }
 
-/* The key */
-.key {
-  display: grid;
-  grid-template-columns: minmax(180px, 320px) minmax(0, 1fr);
-  gap: 32px clamp(32px, 6vw, 80px);
-  align-items: center;
-}
-
-.seal--large {
-  width: 100%;
-}
-
-.key__text {
-  max-width: 62ch;
-}
-
 .digits {
   display: grid;
   grid-template-columns: repeat(5, auto);
-  gap: 6px clamp(10px, 2.2vw, 28px);
+  gap: 2px clamp(8px, 1.4vw, 18px);
   justify-content: start;
-  margin-block: 4px 8px;
-  color: var(--gold);
+  color: var(--ba-ink);
   font-family: var(--ba-mono);
-  font-size: clamp(1.25rem, 3.4vw, 2.375rem);
+  font-size: clamp(1.0625rem, 2.2vw, 1.625rem);
   font-weight: 700;
   line-height: 1.25;
-}
-
-.ba-site-band--deep .code {
-  color: var(--ba-deep-ink);
-  background: rgb(255 255 255 / 0.06);
-  border-color: rgb(255 255 255 / 0.22);
-}
-
-.ba-site-band--deep .code button {
-  color: var(--ba-deep-ink);
-  background: none;
-  border-color: rgb(255 255 255 / 0.35);
-}
-
-/* The apps */
-.apps {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-  gap: 24px;
-  align-self: stretch;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.app {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 18px;
-  align-items: center;
-  padding: 24px;
-  background: var(--ba-surface);
-  border: 1px solid var(--ba-line);
-  border-radius: 14px;
-}
-
-.app > .code,
-.app > p,
-.app__versions {
-  grid-column: 1 / -1;
-}
-
-.app__words p {
-  color: var(--ba-muted);
-}
-
-.app__versions {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.app__version {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 14px;
-  font-size: 0.875rem;
-}
-
-.app__version time {
-  color: var(--ba-muted);
-}
-
-.app__version:first-child strong {
-  color: var(--ba-good);
-}
-
-/* What else there is */
-.further {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 48px 64px;
-}
-
-.further > :first-child {
-  grid-row: span 2;
 }
 
 .footer__family {
@@ -638,19 +823,48 @@ html {
     justify-content: flex-start;
   }
 
+  /* The houses go on to the side, so the commands stay near. */
+  .street {
+    grid-auto-columns: 104px;
+    margin-inline: calc(-1 * clamp(16px, 4vw, 32px));
+    margin-block-start: 24px;
+    padding-inline: clamp(16px, 4vw, 32px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .street li {
+    scroll-snap-align: center;
+  }
+
+  .street__name {
+    font-size: 0.875rem;
+  }
+
+  .street__state {
+    font-size: 0.75rem;
+  }
+
+  .counter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 26px 40px;
+  }
+
+  .tasks {
+    flex-flow: row wrap;
+  }
+
+  .ba-site .tasks a {
+    padding: 10px 14px;
+    font-size: 0.9375rem;
+  }
+
   /* As large as the houses allow. */
   .scene {
     width: 116%;
     margin-inline: -8%;
-  }
-
-  .key,
-  .further {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .seal--large {
-    width: min(56%, 220px);
   }
 
   .stations {
@@ -668,10 +882,6 @@ html {
     max-width: none;
     text-wrap: wrap;
   }
-
-  .ba-site .ground__note {
-    text-align: start;
-  }
 }
 
 @media (max-width: 480px) {
@@ -682,4 +892,33 @@ html {
     font-size: 0.8125rem;
     border: 0;
   }
+
+  .code {
+    flex-direction: column;
+  }
+
+  .code pre {
+    padding-block-end: 4px;
+  }
+
+  .code button {
+    align-self: flex-end;
+    margin-block-start: 0;
+  }
+
+  .print {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house {
+    transition: none;
+  }
+}
+
+/* The bar at the top stays: what an address leads to stands below it. */
+.ba-site [id] {
+  scroll-margin-block-start: 96px;
 }

@@ -27,6 +27,6 @@ One entry in `apps.json`:
 }
 ```
 
-`packages` are all package names the app may bring, the one people install first. The logo is `site/<package>.svg`.
+`packages` are all package names the app may bring, the one people install first. The page finds the house of the app in `site/houses.mjs` by its `repository`; an app that has none there gets a plain one.
 
 `npm run try` then shows whether `apt` takes the new package. After the merge it is in the archive within minutes, later versions within the hour.

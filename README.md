@@ -18,7 +18,7 @@ sudo apt install ablago
 
 What there is, how to get new versions earlier and how to remove it again: [apt.basis-app.de](https://apt.basis-app.de/en/).
 
-![The page: list, package and check as a picture, and below it the fingerprint of the key](docs/screenshots/page-en-dark.png)
+![The page: the houses of the apps, below them what one can do with the chosen app, and the commands](docs/screenshots/page-en-dark.png)
 
 ## The fingerprint
 
