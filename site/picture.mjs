@@ -25,7 +25,7 @@ export function seal(fingerprint, className = "") {
 }
 
 /**
- * How it works: the signed list comes from the small house on the left, the package from GitHub's hall on the
+ * How it works: the signed list comes from the small house on the left, the package from the app's hall on the
  * right, and both meet at home, where apt checks them. The captions below the picture say the same.
  */
 export function scene(fingerprint, t) {
@@ -62,7 +62,7 @@ export function scene(fingerprint, t) {
   <g>
     <path class="s-hall-roof" d="M782 128Q900 48 1018 128Z"/>
     <rect class="s-hall" x="794" y="126" width="212" height="124"/>
-    <text class="s-sign" x="900" y="120" text-anchor="middle">GitHub</text>
+    <text class="s-sign" x="900" y="120" text-anchor="middle">App</text>
     <rect class="s-dark" x="828" y="146" width="144" height="104"/>
     <path class="s-shutter" d="M828 152H972M828 160H972"/>
     <rect class="s-gold" x="840" y="210" width="44" height="40" rx="2"/><rect class="s-gold" x="888" y="210" width="44" height="40" rx="2"/><rect class="s-gold" x="862" y="168" width="44" height="40" rx="2"/><rect class="s-gold s-gold--dim" x="936" y="218" width="28" height="32" rx="2"/>
