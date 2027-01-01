@@ -18,6 +18,20 @@ sudo apt install ablago
 
 Was es gibt, wie du neue Versionen früher bekommst und wie du die Adresse wieder entfernst: [apt.basis-app.de](https://apt.basis-app.de/).
 
+![Die Seite: Liste, Paket und Prüfung als Bild, darunter der Fingerabdruck des Schlüssels](docs/screenshots/page-de.png)
+
+## Der Fingerabdruck
+
+Mit diesem Schlüssel sind die Listen unterschrieben. Vergleiche ihn vor dem ersten `apt update` mit dem, was dein Gerät zeigt, und mit [der Seite](https://apt.basis-app.de/#key): Zwei Stellen lassen sich schwerer fälschen als eine.
+
+```text
+D742 3B0D BA9D 9B68 0D2C  EF23 9959 0DC1 5A06 CC62
+```
+
+```sh
+sed -n 's/^ \.*//p' /etc/apt/sources.list.d/basis-app.sources | gpg --show-keys --fingerprint
+```
+
 ## Wie es funktioniert
 
 **Die Pakete bleiben am Release ihrer App auf GitHub. Hier liegen nur die unterschriebenen Listen.** So liegt kein Paket doppelt, und das Archiv kann viele Apps aufnehmen, ohne an die Größengrenze von GitHub Pages zu stoßen.

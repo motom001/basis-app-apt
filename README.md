@@ -18,6 +18,20 @@ sudo apt install ablago
 
 What there is, how to get new versions earlier and how to remove it again: [apt.basis-app.de](https://apt.basis-app.de/en/).
 
+![The page: list, package and check as a picture, and below it the fingerprint of the key](docs/screenshots/page-en-dark.png)
+
+## The fingerprint
+
+The lists are signed with this key. Compare it with what your device shows before the first `apt update`, and with [the page](https://apt.basis-app.de/en/#key): two places are harder to forge than one.
+
+```text
+D742 3B0D BA9D 9B68 0D2C  EF23 9959 0DC1 5A06 CC62
+```
+
+```sh
+sed -n 's/^ \.*//p' /etc/apt/sources.list.d/basis-app.sources | gpg --show-keys --fingerprint
+```
+
 ## How it works
 
 **The packages stay at the release of their app on GitHub. Here are only the signed lists.** So no package lies twice, and the archive can take in many apps without reaching the size limit of GitHub Pages.
