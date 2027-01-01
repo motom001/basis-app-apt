@@ -39,7 +39,7 @@ Lässt sich eine App nicht lesen, schlägt der Lauf fehl, und das Veröffentlich
 | `lib/`      | Was die Releases liest und die Listen schreibt                                                                 |
 | `site/`     | Die Seite für Menschen, deutsch und englisch                                                                   |
 
-`npm run check` führt die Tests aus, `npm run try` baut das Archiv aus den echten Releases und lässt das `apt` von Debian und Ubuntu daraus lesen.
+`npm run check` führt die Tests aus, `npm run try` baut das Archiv aus den echten Releases und lässt das `apt` von Debian und Ubuntu daraus lesen. Nach jeder Veröffentlichung trägt `lib/outside.sh` die Adresse auf einem frischen Debian und Ubuntu ein und installiert jede App.
 
 ## Regeln
 

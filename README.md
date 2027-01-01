@@ -39,7 +39,7 @@ When an app cannot be read, the run fails and what is published stays. An app ca
 | `lib/`      | What reads the releases and writes the lists                                          |
 | `site/`     | The page for people, German and English                                               |
 
-`npm run check` runs the tests, `npm run try` builds the archive from the real releases and lets the `apt` of Debian and Ubuntu read it.
+`npm run check` runs the tests, `npm run try` builds the archive from the real releases and lets the `apt` of Debian and Ubuntu read it. After each publishing, `lib/outside.sh` adds the published address on a fresh Debian and Ubuntu and installs every app.
 
 ## Rules
 
