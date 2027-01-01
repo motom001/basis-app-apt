@@ -40,7 +40,7 @@ sed -n 's/^ \.*//p' /etc/apt/sources.list.d/basis-app.sources | gpg --show-keys 
 2. It writes the lists for two suites, signs them and publishes them with the page:
    - `latest`: the release marked "Latest" on GitHub, and up to two before it
    - `next`: the three newest releases, prereleases too
-3. The source people add names `mirrors.txt`. It tells `apt` to fetch the lists from here and the packages from GitHub ([apt-transport-mirror](https://manpages.debian.org/trixie/apt/apt-transport-mirror.1.en.html), part of `apt`).
+3. The source people add names `mirrors.txt`. It tells `apt` to fetch the lists from `apt.basis-app.de` (GitHub Pages) and the packages from the release of their app ([apt-transport-mirror](https://manpages.debian.org/trixie/apt/apt-transport-mirror.1.en.html), part of `apt`).
 
 When an app cannot be read, the run fails and what is published stays. An app can only bring the package names that stand beside it in `apps.json`.
 

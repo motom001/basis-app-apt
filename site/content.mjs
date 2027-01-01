@@ -38,10 +38,14 @@ export const texts = {
     pause: "Bewegung anhalten",
     play: "Bewegung starten",
     stations: [
-      ["Von hier: die Liste", "Sie nennt jedes Paket mit seiner Prüfsumme und ist unterschrieben."],
+      [
+        "Basis-APT: die Liste",
+        "Eine für alle Apps. Sie nennt jedes Paket mit seiner Prüfsumme und ist unterschrieben.",
+      ],
       ["Bei dir: die Prüfung", "apt installiert nur, was zu Unterschrift und Prüfsumme passt."],
-      ["Von GitHub: das Paket", "Es bleibt dort, wo die App veröffentlicht wird."],
+      ["Die App: das Paket", "Es bleibt bei der App, die es gebaut und veröffentlicht hat."],
     ],
+    both: "Liste und Pakete liegen beide auf GitHub.",
     strip: "Fingerabdruck des Schlüssels",
     copy: "Kopieren",
     copied: "Kopiert",
@@ -96,10 +100,14 @@ export const texts = {
     pause: "Pause the movement",
     play: "Start the movement",
     stations: [
-      ["From here: the list", "It names every package with its check sum, and it is signed."],
+      [
+        "basis-app apt: the list",
+        "One for all apps. It names every package with its check sum, and it is signed.",
+      ],
       ["At your place: the check", "apt only installs what fits the signature and the check sum."],
-      ["From GitHub: the package", "It stays where the app is published."],
+      ["The app: the package", "It stays with the app that built and published it."],
     ],
+    both: "List and packages both lie on GitHub.",
     strip: "Fingerprint of the key",
     copy: "Copy",
     copied: "Copied",

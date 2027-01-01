@@ -40,7 +40,7 @@ sed -n 's/^ \.*//p' /etc/apt/sources.list.d/basis-app.sources | gpg --show-keys 
 2. Er schreibt die Listen für zwei Suiten, unterschreibt sie und veröffentlicht sie mit der Seite:
    - `latest`: das Release, das auf GitHub als „Latest“ markiert ist, und bis zu zwei davor
    - `next`: die drei neuesten Releases, auch Vorabversionen
-3. Die Quelle, die man einträgt, nennt `mirrors.txt`. Darin steht für `apt`: die Listen von hier, die Pakete von GitHub ([apt-transport-mirror](https://manpages.debian.org/trixie/apt/apt-transport-mirror.1.de.html), ein Teil von `apt`).
+3. Die Quelle, die man einträgt, nennt `mirrors.txt`. Darin steht für `apt`: die Listen von `apt.basis-app.de` (GitHub Pages), die Pakete vom Release ihrer App ([apt-transport-mirror](https://manpages.debian.org/trixie/apt/apt-transport-mirror.1.de.html), ein Teil von `apt`).
 
 Lässt sich eine App nicht lesen, schlägt der Lauf fehl, und das Veröffentlichte bleibt. Eine App kann nur die Paketnamen bringen, die in `apps.json` bei ihr stehen.
 

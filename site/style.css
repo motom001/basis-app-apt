@@ -361,6 +361,15 @@ html {
   background: var(--layer-1);
 }
 
+.ba-site .ground__note {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-block-end: 16px;
+  color: #cfdce8;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
 .ground--key {
   background: var(--layer-2);
 }
@@ -631,6 +640,11 @@ html {
 
   .stations span {
     max-width: none;
+    text-wrap: wrap;
+  }
+
+  .ba-site .ground__note {
+    text-align: start;
   }
 }
 

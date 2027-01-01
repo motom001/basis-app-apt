@@ -108,7 +108,8 @@ export function page(lang, { address, apps, fingerprint, stamps }) {
   <div class="ba-site-wrap">${scene(fingerprint, t.picture)}</div>
   <div class="ground"><ol class="ba-site-wrap stations">
     ${t.stations.map(([name, text]) => `<li><strong>${escape(name)}</strong><span>${escape(text)}</span></li>`).join("\n    ")}
-  </ol></div>
+  </ol>
+  <p class="ba-site-wrap ground__note">${escape(t.both)}</p></div>
   <div class="ground ground--key"><div class="ba-site-wrap strip">
     <a href="#key">${seal(fingerprint)}<span>${escape(t.strip)}</span><code>${fingerprint}</code></a>
     <button type="button" data-pause="${escape(t.pause)}" data-play="${escape(t.play)}" hidden>${escape(t.pause)}</button>
