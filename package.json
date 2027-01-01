@@ -13,7 +13,7 @@
     "try": "bash lib/try.sh"
   },
   "dependencies": {
-    "@basis-app/ui": "^0.9.0"
+    "@basis-app/ui": "0.11.1-next.202701011723"
   },
   "devDependencies": {
     "@basis-app/tooling": "^1.0.0",
