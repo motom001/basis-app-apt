@@ -1,0 +1,106 @@
+name: Publish
+
+# Looks every hour for new packages at the releases of the apps (apps.json), writes and signs the lists and
+# publishes them with the page to GitHub Pages: https://apt.basis-app.de/. Without a change nothing is published.
+# The secret APT_SIGNING_KEY lies in the environment "signing", which only main may use (docs/key.md).
+on:
+  schedule:
+    - cron: "41 * * * *"
+  push:
+    branches: [main]
+    paths:
+      [apps.json, key.asc, "lib/**", "site/**", package-lock.json, .github/workflows/publish.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+# Only publishing: a running one is never cancelled.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  # Without a key (key.asc) there is nothing to sign yet.
+  key:
+    name: Is there a key?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.look.outputs.ready }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: look
+        run: |
+          if [ -f key.asc ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No key.asc yet, so nothing is published (docs/key.md)"
+          fi
+
+  lists:
+    name: Write and sign the lists
+    needs: key
+    if: needs.key.outputs.ready
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    environment: signing
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund --ignore-scripts --omit=dev
+      # What was read from a package once, so that each is downloaded only once.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: packages-${{ github.run_id }}
+          restore-keys: packages-
+      - name: Write and sign
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          [ -n "$APT_SIGNING_KEY" ] || { echo "::error::The secret APT_SIGNING_KEY is missing (docs/key.md)"; exit 1; }
+          npm run archive
+      - name: Anything new?
+        id: compare
+        env:
+          ALWAYS: ${{ github.event_name != 'schedule' }}
+        run: |
+          live=$(curl -fsSL --max-time 30 "https://apt.basis-app.de/state.txt?run=$GITHUB_RUN_ID" || true)
+          if [ "$ALWAYS" = true ] || [ "$live" != "$(cat dist/state.txt)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing new."
+          fi
+      - if: steps.compare.outputs.changed
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  pages:
+    name: Publish to GitHub Pages
+    needs: lists
+    if: needs.lists.outputs.changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

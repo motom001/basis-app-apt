@@ -1,0 +1,23 @@
+{
+  "name": "basis-app-apt",
+  "private": true,
+  "description": "One apt archive for the Debian packages of the basis-app family",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "prettier --check . && oxlint && node --test",
+    "archive": "node lib/main.mjs",
+    "try": "bash lib/try.sh"
+  },
+  "dependencies": {
+    "@basis-app/ui": "^0.9.0"
+  },
+  "devDependencies": {
+    "@basis-app/tooling": "^1.0.0",
+    "oxlint": "1.97.0",
+    "prettier": "^3.10.3"
+  }
+}

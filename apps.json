@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Ablago",
+    "repository": "motom001/dms",
+    "packages": ["ablago"],
+    "what": { "de": "Dokumentenablage", "en": "Document filing" },
+    "manual": {
+      "de": "https://help.ablago.app/installieren/aktuell/linux-paket/",
+      "en": "https://help.ablago.app/installieren/aktuell/en/linux-paket/"
+    }
+  }
+]
