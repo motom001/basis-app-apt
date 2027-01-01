@@ -618,6 +618,16 @@ html {
   grid-row: span 2;
 }
 
+.footer__family {
+  color: var(--ba-deep-ink);
+}
+
+.ba-site .footer__family a {
+  color: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+}
+
 .footer__note {
   margin-top: 8px;
   font-size: 0.875rem;
