@@ -2,9 +2,12 @@
 
 [English](README.md) · **Deutsch**
 
+[![Lizenz](https://img.shields.io/badge/Lizenz-Apache--2.0-blue)](LICENSE)
 [![Projekt unterstützen](https://img.shields.io/badge/Unterst%C3%BCtzen-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/motom001)
 
 Eine Adresse für `apt`, die die Apps der [Basis-App](https://github.com/motom001/basis-app)-Familie als Debian-Pakete bringt.
+
+Was es gibt, und die Befehle für jede App: **[apt.basis-app.de](https://apt.basis-app.de/)**. Hier ist der technische Teil.
 
 ## Benutzen
 
