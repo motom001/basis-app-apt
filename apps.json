@@ -8,5 +8,15 @@
       "de": "https://help.ablago.app/installieren/aktuell/linux-paket/",
       "en": "https://help.ablago.app/installieren/aktuell/en/linux-paket/"
     }
+  },
+  {
+    "name": "DomusArca",
+    "repository": "motom001/domusarca",
+    "packages": ["domusarca"],
+    "what": { "de": "Haushaltsbuch", "en": "Household budget" },
+    "manual": {
+      "de": "https://motom001.github.io/domusarca/de/handbuch.html",
+      "en": "https://motom001.github.io/domusarca/manual.html"
+    }
   }
 ]
