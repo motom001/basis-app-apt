@@ -22,5 +22,6 @@ jobs:
     uses: motom001/basis-app/.github/workflows/node-ci.yml@c1abd354b02aa76e94cb71b7cd77eda4a1aa9a0e # workflows/v2.4.0
     with:
       checks-on-draft: false
+      contributor-terms: true
       # Builds the archive from the real releases and lets the apt of Debian and Ubuntu read it (lib/try.sh).
       slow-command: npm run try
