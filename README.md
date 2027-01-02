@@ -2,9 +2,12 @@
 
 **English** · [Deutsch](README.de.md)
 
+[![Licence](https://img.shields.io/badge/Licence-Apache--2.0-blue)](LICENSE)
 [![Support the project](https://img.shields.io/badge/Support-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/motom001)
 
 One address for `apt` that brings the apps of the [basis-app](https://github.com/motom001/basis-app) family as Debian packages.
+
+What there is, and the commands for each app: **[apt.basis-app.de](https://apt.basis-app.de/en/)**. This page is the technical part.
 
 ## Use it
 

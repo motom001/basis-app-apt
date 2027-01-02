@@ -3,22 +3,12 @@ export const repository = "https://github.com/motom001/basis-app-apt";
 
 export const links = {
   family: { de: "https://basis-app.de/", en: "https://basis-app.de/en/" },
-  licences: "https://github.com/motom001/basis-app-licenses",
-  notice: {
-    de: "https://basis-app.de/impressum.html",
-    en: "https://basis-app.de/en/legal-notice.html",
-  },
-  privacy: {
-    de: "https://basis-app.de/datenschutz.html",
-    en: "https://basis-app.de/en/privacy.html",
-  },
+  licences: { de: "https://licenses.basis-app.de/", en: "https://licenses.basis-app.de/en/" },
   compare: {
     de: `${repository}/blob/main/README.de.md#der-fingerabdruck`,
     en: `${repository}/blob/main/README.md#the-fingerprint`,
   },
   report: `${repository}/security`,
-  licence: `${repository}/blob/main/LICENSE`,
-  support: "https://github.com/sponsors/motom001",
 };
 
 export const texts = {
@@ -26,12 +16,9 @@ export const texts = {
     title: "Debian-Pakete der Basis-App-Familie",
     description:
       "Die Apps der Basis-App-Familie mit apt installieren und aktualisieren: App wählen, Befehl kopieren.",
-    skip: "Zum Inhalt",
     part: "apt",
-    navLabel: "Seiten und Abschnitte",
     nav: { apps: "Apps", how: "So geht’s" },
-    licences: "Lizenzen",
-    language: "Sprache",
+    licences: "Lizenzen und Quellcode",
     heading: "Welche App möchtest du installieren?",
     lead: "Für Debian 13, Ubuntu 24.04 oder neuer und Raspberry Pi OS, jeweils mit 64\u00a0Bit.",
     none: "noch kein Paket",
@@ -87,26 +74,15 @@ export const texts = {
       ["Bei dir: die Prüfung", "apt installiert nur, was dazu passt."],
       ["Die App: das Paket", "Es liegt bei ihrer Veröffentlichung auf GitHub."],
     ],
-    belongs: ["Basis-APT gehört zur", "Basis-App-Familie"],
     footNote: "Listen für apt, jede Stunde mit den Veröffentlichungen der Apps abgeglichen.",
-    footProject: "Das Projekt",
-    footLegal: "Rechtliches",
-    source: "Quellcode auf GitHub",
-    licence: "Lizenz: Apache 2.0",
-    support: "Projekt unterstützen",
-    notice: "Impressum",
-    privacy: "Datenschutz",
   },
   en: {
     title: "Debian packages of the basis-app family",
     description:
       "Install and update the apps of the basis-app family with apt: choose an app, copy the command.",
-    skip: "Skip to content",
     part: "apt",
-    navLabel: "Pages and sections",
     nav: { apps: "Apps", how: "How it works" },
-    licences: "Licences",
-    language: "Language",
+    licences: "Licences and source code",
     heading: "Which app do you want to install?",
     lead: "For Debian 13, Ubuntu 24.04 or newer and Raspberry Pi OS, each with 64\u00a0bit.",
     none: "no package yet",
@@ -162,14 +138,6 @@ export const texts = {
       ["At your place: the check", "apt only installs what fits them."],
       ["The app: the package", "It lies at its release on GitHub."],
     ],
-    belongs: ["basis-app apt belongs to the", "basis-app family"],
     footNote: "Lists for apt, compared with the releases of the apps every hour.",
-    footProject: "The project",
-    footLegal: "Legal",
-    source: "Source on GitHub",
-    licence: "Licence: Apache 2.0",
-    support: "Support the project",
-    notice: "Legal notice",
-    privacy: "Privacy policy",
   },
 };

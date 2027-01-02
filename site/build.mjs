@@ -4,14 +4,15 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fingerprintOf } from "../lib/lists.mjs";
-import { links, repository, texts } from "./content.mjs";
+import { links, texts } from "./content.mjs";
+import { site } from "./frame.mjs";
 import { family, houses } from "./houses.mjs";
 import { scene, seal } from "./picture.mjs";
 
 const SITE = "https://apt.basis-app.de/";
-const NAMES = { de: ["DE", "Deutsch"], en: ["EN", "English"] };
+const PATHS = { de: "", en: "en/" };
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
-const ui = (path) => fileURLToPath(import.meta.resolve(`@basis-app/ui/${path}`));
+const from = (path) => fileURLToPath(import.meta.resolve(`@basis-app/${path}`));
 
 const escape = (text) =>
   String(text)
@@ -139,15 +140,6 @@ function counter({ id, app, chosen }, lang, helpers) {
 </section>`;
 }
 
-/** DE | EN, the switch of the family. */
-function language(lang, t) {
-  const one = (is) =>
-    is === lang
-      ? `<span aria-current="true">${NAMES[is][0]}</span>`
-      : `<a href="${lang === "de" ? "en/" : "../"}" hreflang="${is}" lang="${is}" title="${NAMES[is][1]}">${NAMES[is][0]}</a>`;
-  return `<div class="ba-site-language" role="group" aria-label="${escape(t.language)}">${Object.keys(NAMES).map(one).join("")}</div>`;
-}
-
 /** The fingerprint to compare with: ten groups in two rows, as gpg shows them, beside its seal. */
 function print(fingerprint, lang, t, id) {
   const groups = fingerprint.split(" ").map((group) => `<span>${group}</span>`);
@@ -162,48 +154,23 @@ export function page(lang, { address, apps, fingerprint, stamps }) {
   const t = texts[lang];
   const root = lang === "de" ? "" : "../";
   const get = (name) => `sudo curl -fsSLo ${file} ${address}/${name}`;
-  const link = (href, text) => `<a href="${href}">${escape(text)}</a>`;
-  const list = (...items) => `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
   const row = street(apps);
   const helpers = { t, get, print: (id) => print(fingerprint, lang, t, id) };
-  return `<!doctype html>
-<html lang="${lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(t.title)}</title>
-<meta name="description" content="${escape(t.description)}">
-<meta property="og:type" content="website">
-<meta property="og:title" content="${escape(t.title)}">
-<meta property="og:description" content="${escape(t.description)}">
-<meta property="og:image" content="https://basis-app.de/social/basis-app-apt-${lang}.png">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="640">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="${SITE}${lang === "de" ? "" : "en/"}">
-<link rel="alternate" hreflang="de" href="${SITE}">
-<link rel="alternate" hreflang="en" href="${SITE}en/">
-<link rel="alternate" hreflang="x-default" href="${SITE}en/">
-<link rel="icon" href="${root}${stamps["logo.svg"]}" type="image/svg+xml">
-<link rel="stylesheet" href="${root}${stamps["tokens.css"]}">
-<link rel="stylesheet" href="${root}${stamps["web.css"]}">
-<link rel="stylesheet" href="${root}${stamps["style.css"]}">
+  const styles = ["tokens.css", "web.css", "manual.css", "style.css"];
+  return site.page({
+    lang,
+    path: PATHS[lang],
+    languages: PATHS,
+    title: t.title,
+    description: t.description,
+    sections: Object.entries(t.nav).map(([id, text]) => ({ id, text })),
+    styles: styles.map((name) => stamps[name]),
+    head: `<link rel="alternate" hreflang="x-default" href="${SITE}en/">
 <script>document.documentElement.classList.add("has-script");</script>
 <script type="module" src="${root}${stamps["page.js"]}"></script>
-</head>
-<body class="ba-site">
-<a class="ba-site-skip" href="#content">${escape(t.skip)}</a>
-<header class="ba-site-header"><div class="ba-site-wrap ba-site-header__bar">
-  <a class="ba-site-brand" href="./"><img src="${root}${stamps["logo.svg"]}" alt="" width="32" height="32">basis-app <span class="ba-site-brand__part">${escape(t.part)}</span></a>
-  <nav class="ba-site-nav" aria-label="${escape(t.navLabel)}">${Object.entries(t.nav)
-    .map(([id, text]) => link(`#${id}`, text))
-    .join(
-      "",
-    )}<span class="nav__family">${link(links.licences, t.licences)}${link(links.family[lang], "basis-app.de")}</span></nav>
-  <div class="ba-site-header__end">${language(lang, t)}</div>
-</div></header>
-<main id="content">
-<section id="apps">
+`,
+    extra: escape(t.footNote),
+    main: `<section id="apps">
   <div class="hero"><div class="ba-site-wrap">
     <h1 class="ba-site-title">${escape(t.heading)}</h1>
     <p class="ba-site-lead">${escape(t.lead)}</p>
@@ -232,28 +199,17 @@ export function page(lang, { address, apps, fingerprint, stamps }) {
   <div class="ground ground--top"><ol class="ba-site-wrap stations">
     ${t.stations.map(([name, text]) => `<li><strong>${escape(name)}</strong><span>${escape(text)}</span></li>`).join("\n    ")}
   </ol></div>
-</section>
-</main>
-<footer class="ba-site-footer"><div class="ba-site-wrap">
-  <div><p class="footer__family">${escape(t.belongs[0])} ${link(links.family[lang], t.belongs[1])}.</p><p class="footer__note">${escape(t.footNote)}</p></div>
-  <div><h2>${escape(t.footProject)}</h2>${list(
-    link(repository, t.source),
-    link(links.licence, t.licence),
-    link(links.support, t.support),
-  )}</div>
-  <div><h2>${escape(t.footLegal)}</h2>${list(link(links.notice[lang], t.notice), link(links.privacy[lang], t.privacy))}</div>
-</div></footer>
-</body>
-</html>
-`;
+</section>`,
+  });
 }
 
 /** Writes both pages with their files and gives back what people get to see. */
 export function writeSite(folder, { address, key, apps }) {
   const fingerprint = fingerprintOf(key).replace(/(.{4})(?=.)/gu, "$1 ");
   const files = {
-    "tokens.css": ui("tokens.css"),
-    "web.css": ui("web.css"),
+    "tokens.css": from("ui/tokens.css"),
+    "web.css": from("ui/web.css"),
+    "manual.css": from("tooling/website/manual.css"),
     "style.css": at("style.css"),
     "page.js": at("page.js"),
     "logo.svg": at("logo.svg"),
